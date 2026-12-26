@@ -1,0 +1,9 @@
+{
+  "name": "Glass PWA",
+  "short_name": "GlassPWA",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#12131a",
+  "theme_color": "#12131a",
+  "icons": []
+}
