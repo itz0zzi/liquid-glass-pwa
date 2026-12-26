@@ -2,92 +2,228 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Рандом" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>Glass PWA</title>
+  <title>Glass Random</title>
   <style>
     :root {
       --glass-bg: rgba(255, 255, 255, 0.14);
-      --glass-border: rgba(255, 255, 255, 0.34);
+      --glass-border: rgba(255, 255, 255, 0.30);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
       color: #fff;
       background:
-        radial-gradient(circle at 20% 20%, #7c3aed 0%, transparent 45%),
-        radial-gradient(circle at 80% 30%, #06b6d4 0%, transparent 45%),
-        radial-gradient(circle at 50% 85%, #ec4899 0%, transparent 50%),
-        #0f1018;
+        radial-gradient(circle at 20% 20%, #f59e0b 0%, transparent 45%),
+        radial-gradient(circle at 80% 30%, #8b5cf6 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, #06b6d4 0%, transparent 50%),
+        #0d0f17;
       display: grid;
       place-items: center;
-      padding: 24px;
+      padding: 24px 16px;
+    }
+    .app {
+      width: min(380px, 100%);
+      display: grid;
+      gap: 16px;
     }
     .glass {
       background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
       border: 1px solid var(--glass-border);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
-        0 18px 45px rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 18px 44px rgba(0,0,0,0.32);
     }
-    .dock {
-      width: min(380px, 100%);
-      border-radius: 28px;
-      padding: 20px;
+    .tabs {
+      border-radius: 999px;
+      padding: 5px;
       display: grid;
-      gap: 14px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
     }
-    .pill {
+    .tab {
+      border: none;
       border-radius: 999px;
-      padding: 12px 16px;
+      padding: 10px 8px;
+      background: transparent;
+      color: rgba(255,255,255,0.75);
       font-size: 14px;
-      opacity: 0;
-      transform: translateY(8px) scale(0.96);
-      transition: 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
-      pointer-events: none;
-    }
-    .dock.open .pill {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-    button.fab {
-      width: 56px;
-      height: 56px;
-      border-radius: 999px;
-      color: #fff;
-      font-size: 26px;
+      font-weight: 600;
       cursor: pointer;
-      justify-self: end;
-      transition: transform 0.25s ease;
+      transition: 0.2s ease;
     }
-    button.fab:active { transform: scale(0.92); }
+    .tab.active {
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+    .card {
+      border-radius: 32px;
+      padding: 28px 22px;
+      display: grid;
+      gap: 20px;
+      text-align: center;
+    }
+    .stage {
+      height: 150px;
+      display: grid;
+      place-items: center;
+    }
+    .result-badge {
+      width: 128px;
+      height: 128px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      font-weight: 700;
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+    .result-badge.square {
+      border-radius: 28px;
+      font-size: 56px;
+    }
+    .result-badge.spin {
+      transform: scale(0.86) rotate(180deg);
+    }
+    .label {
+      font-size: 18px;
+      font-weight: 600;
+      min-height: 24px;
+    }
+    .range-row {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .range-row.show { display: flex; }
+    .range-row input {
+      width: 72px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      text-align: center;
+      font-size: 15px;
+      outline: none;
+    }
+    button.action {
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 16px;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.22);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    button.action:active { transform: scale(0.95); }
+    .history {
+      border-radius: 22px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+      text-align: center;
+      min-height: 42px;
+    }
   </style>
 </head>
 <body>
-  <div class="dock glass" id="dock">
-    <div class="pill glass">Быстрое действие · Liquid Glass PWA</div>
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-      <div>
-        <div style="font-weight:600; font-size:17px;">Тест интерфейса</div>
-        <div style="opacity:.78; font-size:13px;">Нажми плюс для раскрытия</div>
-      </div>
-      <button class="fab glass" id="toggle" aria-label="Открыть">+</button>
+  <div class="app">
+    <div class="tabs glass">
+      <button class="tab active" data-mode="coin">Монетка</button>
+      <button class="tab" data-mode="dice">Кубик</button>
+      <button class="tab" data-mode="num">Число</button>
     </div>
+
+    <main class="card glass">
+      <div class="stage">
+        <div class="result-badge glass" id="badge">?</div>
+      </div>
+      <div class="label" id="label">Нажми «Бросить»</div>
+
+      <div class="range-row" id="rangeRow">
+        <span>от</span>
+        <input type="number" id="minVal" value="1" />
+        <span>до</span>
+        <input type="number" id="maxVal" value="100" />
+      </div>
+
+      <button class="action glass" id="rollBtn">Бросить</button>
+    </main>
+
+    <div class="history glass" id="history">История пуста</div>
   </div>
+
   <script>
-    const dock = document.getElementById("dock");
-    const btn = document.getElementById("toggle");
-    btn.addEventListener("click", () => {
-      const open = dock.classList.toggle("open");
-      btn.textContent = open ? "×" : "+";
+    let mode = "coin";
+    const history = [];
+
+    const tabs = document.querySelectorAll(".tab");
+    const badge = document.getElementById("badge");
+    const label = document.getElementById("label");
+    const rangeRow = document.getElementById("rangeRow");
+    const historyEl = document.getElementById("history");
+    const rollBtn = document.getElementById("rollBtn");
+
+    tabs.forEach((t) => {
+      t.addEventListener("click", () => {
+        tabs.forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        mode = t.dataset.mode;
+        badge.classList.toggle("square", mode === "dice");
+        rangeRow.classList.toggle("show", mode === "num");
+        badge.textContent = mode === "dice" ? "🎲" : mode === "num" ? "#" : "?";
+        label.textContent = "Готово к броску";
+        rollBtn.textContent = mode === "num" ? "Сгенерировать" : "Бросить";
+      });
     });
+
+    rollBtn.addEventListener("click", () => {
+      badge.classList.add("spin");
+      setTimeout(() => {
+        let short = "";
+        let text = "";
+
+        if (mode === "coin") {
+          const heads = Math.random() < 0.5;
+          short = heads ? "О" : "Р";
+          text = heads ? "Орёл" : "Решка";
+        } else if (mode === "dice") {
+          const n = Math.floor(Math.random() * 6) + 1;
+          short = String(n);
+          text = "Выпало: " + n;
+        } else {
+          const a = parseInt(document.getElementById("minVal").value, 10) || 0;
+          const b = parseInt(document.getElementById("maxVal").value, 10) || 100;
+          const min = Math.min(a, b);
+          const max = Math.max(a, b);
+          const n = Math.floor(Math.random() * (max - min + 1)) + min;
+          short = String(n);
+          text = `От ${min} до ${max}`;
+        }
+
+        badge.textContent = short;
+        label.textContent = text;
+        badge.classList.remove("spin");
+
+        history.unshift(short);
+        if (history.length > 8) history.pop();
+        historyEl.textContent = "Последние: " + history.join(" · ");
+      }, 180);
+    });
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
