@@ -1,5 +1,5 @@
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open("glass-v1").then((c) => c.addAll(["./", "./index.html"])));
+  e.waitUntil(caches.open("glass-random-v1").then((c) => c.addAll(["./", "./index.html"])));
 });
 
 self.addEventListener("fetch", (e) => {
